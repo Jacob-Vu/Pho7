@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bếp Việt: Tiệm Bún Số 7 - Demo</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', 'Be Vietnam Pro', sans-serif;
+  background: linear-gradient(135deg, #2c1810 0%, #4a2818 100%);
+  color: #fff;
+  min-height: 100vh;
+  overflow-x: hidden;
+  user-select: none;
+}
+
+/* === MENU SCREEN === */
+.menu {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 40px 20px;
+  background: 
+    radial-gradient(circle at 20% 30%, rgba(255, 200, 100, 0.15) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(255, 100, 100, 0.1) 0%, transparent 50%);
+}
+
+.menu-logo {
+  font-size: 4em;
+  font-weight: 900;
+  color: #FFD700;
+  text-shadow: 4px 4px 0 #8E0E00, 8px 8px 20px rgba(0,0,0,0.5);
+  margin-bottom: 10px;
+  text-align: center;
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.menu-subtitle {
+  font-size: 1.5em;
+  color: #FFE082;
+  margin-bottom: 50px;
+  font-style: italic;
+  text-align: center;
+}
+
+.menu-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  width: 300px;
+}
+
+.btn {
+  padding: 18px 30px;
+  font-size: 1.3em;
+  font-weight: bold;
+  background: #C62828;
+  color: #fff;
+  border: 3px solid #FFD700;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+  box-shadow: 0 4px 0 #8E0E00, 0 6px 15px rgba(0,0,0,0.3);
+}
+
+.btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 7px 0 #8E0E00, 0 10px 20px rgba(0,0,0,0.4);
+  background: #D32F2F;
+}
+
+.btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #8E0E00;
+}
+
+.btn-secondary {
+  background: #1B5E20;
+  border-color: #FFD700;
+}
+.btn-secondary:hover { background: #2E7D32; }
+
+.menu-credit {
+  margin-top: 40px;
+  font-size: 0.9em;
+  color: rgba(255,255,255,0.6);
+  text-align: center;
+}
+
+/* === CUTSCENE SCREEN === */
+.cutscene {
+  display: none;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100vh;
+  background: #000;
+  z-index: 100;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 40px 20px;
+  background-image: 
+    radial-gradient(circle at 50% 30%, rgba(80, 50, 30, 0.8) 0%, #000 70%);
+}
+
+.cutscene.active { display: flex; }
+
+.cutscene-image {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-bottom: 30px;
+  font-size: 200px;
+  filter: drop-shadow(0 0 30px rgba(255, 200, 100, 0.4));
+  animation: fadein 2s ease-in;
+}
+
+@keyframes fadein {
+  from { opacity: 0; transform: scale(0.8); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.dialogue-box {
+  width: 90%;
+  max-width: 800px;
+  background: rgba(0, 0, 0, 0.85);
+  border: 3px solid #FFD700;
+  border-radius: 15px;
+  padding: 25px 30px;
+  box-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+}
+
+.dialogue-speaker {
+  color: #FFD700;
+  font-size: 1.2em;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.dialogue-text {
+  color: #fff;
+  font-size: 1.1em;
+  line-height: 1.6;
+  min-height: 80px;
+  font-style: italic;
+}
+
+.dialogue-continue {
+  margin-top: 20px;
+  text-align: right;
+  color: #FFD700;
+  font-size: 0.9em;
+  animation: blink 1s infinite;
+}
+
+@keyframes blink {
+  50% { opacity: 0.3; }
+}
+
+/* === GAME SCREEN === */
+.game {
+  display: none;
+  min-height: 100vh;
+  padding: 20px;
+  background: linear-gradient(180deg, #3e2723 0%, #5d4037 100%);
+}
+
+.game.active { display: block; }
+
+.game-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.5);
+  padding: 15px 25px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  border: 2px solid #FFD700;
+}
+
+.stat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.1em;
+}
+
+.stat-value {
+  font-weight: bold;
+  color: #FFD700;
+  font-size: 1.3em;
+}
+
+.timer-bar-container {
+  flex: 1;
+  margin: 0 20px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 8px;
+  height: 12px;
+  overflow: hidden;
+}
+
+.timer-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #4CAF50 0%, #FFC107 50%, #f44336 100%);
+  width: 100%;
+  transition: width 0.5s linear;
+}
+
+/* === GAME LAYOUT === */
+.game-area {
+  display: grid;
+  grid-template-columns: 1fr 350px;
+  gap: 20px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.left-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* === CUSTOMERS === */
+.customers-area {
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 12px;
+  padding: 20px;
+  border: 2px solid rgba(255, 215, 0, 0.3);
+}
+
+.area-title {
+  color: #FFD700;
+  font-size: 1.2em;
+  margin-bottom: 15px;
+  font-weight: bold;
+}
+
+.customers-list {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+  min-height: 200px;
+}
+
+.customer-card {
+  background: linear-gradient(180deg, #FFE082 0%, #FFA726 100%);
+  border-radius: 12px;
+  padding: 12px;
+  width: 180px;
+  border: 3px solid transparent;
+  transition: all 0.3s;
+  cursor: pointer;
+  position: relative;
+  color: #3E2723;
+}
+
+.customer-card:hover {
+  transform: translateY(-3px);
+  border-color: #fff;
+}
+
+.customer-card.served {
+  background: linear-gradient(180deg, #A5D6A7 0%, #66BB6A 100%);
+  pointer-events: none;
+  animation: served 0.5s;
+}
+
+.customer-card.angry {
+  background: linear-gradient(180deg, #EF9A9A 0%, #E57373 100%);
+  animation: shake 0.5s infinite;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+@keyframes served {
+  50% { transform: scale(1.1); }
+}
+
+.customer-emoji {
+  font-size: 50px;
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.customer-name {
+  font-weight: bold;
+  text-align: center;
+  font-size: 1em;
+  margin-bottom: 5px;
+}
+
+.customer-order {
+  background: rgba(255,255,255,0.7);
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-size: 0.85em;
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.customer-patience {
+  background: rgba(0,0,0,0.2);
+  border-radius: 6px;
+  height: 8px;
+  overflow: hidden;
+}
+
+.customer-patience-bar {
+  height: 100%;
+  background: #4CAF50;
+  width: 100%;
+  transition: all 1s linear;
+}
+
+.customer-trait {
+  font-size: 0.75em;
+  margin-top: 5px;
+  font-style: italic;
+  color: #5D4037;
+  text-align: center;
+}
+
+/* === COOKING AREA === */
+.cooking-area {
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 12px;
+  padding: 20px;
+  border: 2px solid rgba(255, 215, 0, 0.3);
+}
+
+.pot {
+  background: linear-gradient(180deg, #424242 0%, #212121 100%);
+  border-radius: 50% 50% 20px 20px;
+  width: 250px;
+  height: 200px;
+  margin: 0 auto 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  border: 4px solid #FFD700;
+  box-shadow: inset 0 -20px 40px rgba(0,0,0,0.5);
+}
+
+.pot.cooking {
+  animation: bubble 1s infinite;
+}
+
+.pot.done {
+  background: linear-gradient(180deg, #FFA726 0%, #F57C00 100%);
+  animation: glow 1s infinite alternate;
+}
+
+@keyframes bubble {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+@keyframes glow {
+  from { box-shadow: 0 0 20px rgba(255, 215, 0, 0.5); }
+  to { box-shadow: 0 0 40px rgba(255, 215, 0, 1); }
+}
+
+.pot-status {
+  color: #FFD700;
+  font-size: 1.2em;
+  font-weight: bold;
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.pot-progress {
+  width: 80%;
+  background: rgba(0,0,0,0.4);
+  height: 12px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.pot-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #FFD700, #FFC107);
+  width: 0%;
+  transition: width 0.3s;
+}
+
+.pot-ingredients {
+  display: flex;
+  gap: 5px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.pot-ingredient-tag {
+  background: rgba(255,255,255,0.2);
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 0.8em;
+}
+
+/* === INGREDIENTS === */
+.ingredients-area {
+  margin-top: 20px;
+}
+
+.ingredients-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+  gap: 10px;
+}
+
+.ingredient {
+  background: linear-gradient(180deg, #fff 0%, #FAFAFA 100%);
+  border: 3px solid #FFD700;
+  border-radius: 10px;
+  padding: 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: #3E2723;
+}
+
+.ingredient:hover {
+  transform: scale(1.05);
+  border-color: #fff;
+  background: linear-gradient(180deg, #FFE082 0%, #FFC107 100%);
+}
+
+.ingredient:active {
+  transform: scale(0.95);
+}
+
+.ingredient-emoji {
+  font-size: 35px;
+  display: block;
+  margin-bottom: 5px;
+}
+
+.ingredient-name {
+  font-size: 0.8em;
+  font-weight: bold;
+}
+
+.ingredient.disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* === RIGHT PANEL === */
+.right-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.recipe-book {
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 12px;
+  padding: 20px;
+  border: 2px solid rgba(255, 215, 0, 0.3);
+}
+
+.recipe-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.recipe-item {
+  background: rgba(255,255,255,0.1);
+  padding: 10px;
+  border-radius: 8px;
+  border-left: 4px solid #FFD700;
+}
+
+.recipe-name {
+  font-weight: bold;
+  color: #FFD700;
+  margin-bottom: 5px;
+}
+
+.recipe-ingredients {
+  font-size: 0.85em;
+  color: rgba(255,255,255,0.8);
+}
+
+/* === ACTION BUTTONS === */
+.action-buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.action-btn {
+  flex: 1;
+  padding: 12px;
+  background: #C62828;
+  color: #fff;
+  border: 2px solid #FFD700;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 1em;
+  transition: all 0.2s;
+}
+
+.action-btn:hover:not(:disabled) {
+  background: #D32F2F;
+  transform: translateY(-2px);
+}
+
+.action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.action-btn.success {
+  background: #2E7D32;
+}
+
+/* === NOTIFICATIONS === */
+.notification {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.9);
+  border: 2px solid #FFD700;
+  padding: 15px 30px;
+  border-radius: 10px;
+  font-size: 1.1em;
+  z-index: 1000;
+  animation: slidein 0.3s, slideout 0.3s 2.7s forwards;
+}
+
+.notification.success { border-color: #4CAF50; }
+.notification.warning { border-color: #FFC107; }
+.notification.error { border-color: #f44336; }
+
+@keyframes slidein {
+  from { top: -50px; opacity: 0; }
+  to { top: 20px; opacity: 1; }
+}
+
+@keyframes slideout {
+  to { top: -50px; opacity: 0; }
+}
+
+/* === END SCREEN === */
+.end-screen {
+  display: none;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.95);
+  z-index: 100;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.end-screen.active { display: flex; }
+
+.end-title {
+  font-size: 3em;
+  color: #FFD700;
+  margin-bottom: 20px;
+  text-shadow: 3px 3px 0 #8E0E00;
+}
+
+.end-stats {
+  background: rgba(255,255,255,0.1);
+  padding: 30px 50px;
+  border-radius: 15px;
+  border: 2px solid #FFD700;
+  margin-bottom: 30px;
+  min-width: 400px;
+}
+
+.end-stat-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.2);
+}
+
+.end-stat-row:last-child {
+  border-bottom: none;
+  font-weight: bold;
+  color: #FFD700;
+  font-size: 1.2em;
+  margin-top: 10px;
+  padding-top: 15px;
+  border-top: 2px solid #FFD700;
+}
+
+.feedback-box {
+  background: rgba(255, 215, 0, 0.1);
+  border: 2px solid #FFD700;
+  border-radius: 12px;
+  padding: 20px;
+  max-width: 500px;
+  margin-bottom: 30px;
+  font-style: italic;
+  text-align: center;
+}
+
+.feedback-speaker {
+  color: #FFD700;
+  font-weight: bold;
+  font-size: 1.1em;
+  margin-bottom: 10px;
+}
+</style>
+</head>
+<body>
+
+<div class="menu" id="menu">
+  <div class="menu-logo">🥢 Bếp Việt 🥢</div>
+  <div class="menu-subtitle">Tiệm Bún Số 7 - Demo Build</div>
+  <div class="menu-buttons">
+    <button class="btn" onclick="startStory()">▶️ Bắt đầu chơi</button>
+    <button class="btn btn-secondary" onclick="startGame(true)">⚡ Bỏ qua intro (chơi nhanh)</button>
+  </div>
+  <div class="menu-credit">
+    Demo v0.1 • Chương 1, Level 1.1<br>
+    Một slice nhỏ của câu chuyện Cụ Ông và Bún dọc mùng
+  </div>
+</div>
+
+<div class="cutscene" id="cutscene">
+  <div class="cutscene-image" id="cutsceneImage">🏮</div>
+  <div class="dialogue-box">
+    <div class="dialogue-speaker" id="dialogueSpeaker">Người kể chuyện</div>
+    <div class="dialogue-text" id="dialogueText"></div>
+    <div class="dialogue-continue" id="dialogueContinue">▼ Click để tiếp tục</div>
+  </div>
+</div>
+
+<div class="game" id="game">
+  <div class="game-header">
+    <div class="stat">
+      <span>💰</span>
+      <span class="stat-value" id="moneyDisplay">0đ</span>
+    </div>
+    <div class="stat">
+      <span>⭐</span>
+      <span class="stat-value" id="scoreDisplay">0</span>
+    </div>
+    <div class="timer-bar-container">
+      <div class="timer-bar" id="timerBar"></div>
+    </div>
+    <div class="stat">
+      <span>⏱️</span>
+      <span class="stat-value" id="timeDisplay">3:00</span>
+    </div>
+    <div class="stat">
+      <span>👥</span>
+      <span class="stat-value"><span id="servedDisplay">0</span>/<span id="totalDisplay">5</span></span>
+    </div>
+  </div>
+
+  <div class="game-area">
+    <div class="left-panel">
+      <div class="customers-area">
+        <div class="area-title">👥 KHÁCH HÀNG</div>
+        <div class="customers-list" id="customersList"></div>
+      </div>
+
+      <div class="cooking-area">
+        <div class="area-title">🍲 BẾP NẤU</div>
+        <div class="pot" id="pot">
+          <div class="pot-status" id="potStatus">Chờ nguyên liệu</div>
+          <div class="pot-progress">
+            <div class="pot-progress-bar" id="potProgressBar"></div>
+          </div>
+          <div class="pot-ingredients" id="potIngredients"></div>
+        </div>
+        <div class="action-buttons">
+          <button class="action-btn" id="cookBtn" onclick="startCooking()" disabled>🔥 Bắt đầu nấu</button>
+          <button class="action-btn success" id="serveBtn" onclick="serveSelected()" disabled>🍽️ Phục vụ</button>
+          <button class="action-btn" onclick="resetPot()">🗑️ Đổ bỏ</button>
+        </div>
+
+        <div class="ingredients-area">
+          <div class="area-title">🥕 NGUYÊN LIỆU (click để cho vào nồi)</div>
+          <div class="ingredients-grid" id="ingredientsGrid"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-panel">
+      <div class="recipe-book">
+        <div class="area-title">📖 SỔ CÔNG THỨC</div>
+        <div class="recipe-list" id="recipeList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="end-screen" id="endScreen">
+  <div class="end-title">🎉 KẾT THÚC LEVEL!</div>
+  <div class="end-stats" id="endStats"></div>
+  <div class="feedback-box" id="feedbackBox"></div>
+  <div class="menu-buttons">
+    <button class="btn" onclick="location.reload()">🔄 Chơi lại</button>
+  </div>
+</div>
+
+<script>
+const RECIPES = {
+  bun_doc_mung: {
+    name: 'Bún dọc mùng',
+    emoji: '🍜',
+    ingredients: ['bun', 'suon', 'doc_mung', 'ca_chua'],
+    cookTime: 8,
+    price: 40000,
+    score: 25,
+    isSignature: true
+  },
+  banh_mi: {
+    name: 'Bánh mì',
+    emoji: '🥖',
+    ingredients: ['banh_mi_loaf', 'pate', 'thit_nguoi', 'rau'],
+    cookTime: 5,
+    price: 25000,
+    score: 15
+  }
+};
+
+const INGREDIENTS = {
+  bun: { name: 'Bún tươi', emoji: '🍜' },
+  suon: { name: 'Sườn heo', emoji: '🥩' },
+  doc_mung: { name: 'Dọc mùng ⭐', emoji: '🌿' },
+  ca_chua: { name: 'Cà chua', emoji: '🍅' },
+  banh_mi_loaf: { name: 'Bánh mì', emoji: '🥖' },
+  pate: { name: 'Pate', emoji: '🟫' },
+  thit_nguoi: { name: 'Thịt nguội', emoji: '🥓' },
+  rau: { name: 'Rau', emoji: '🥬' }
+};
+
+const CUSTOMER_NAMES = ['Bác Tâm', 'Cô Lan', 'Anh Khoa', 'Bạn Hoa', 'Em Linh'];
+const TRAITS = ['Hiền lành', 'Khó tính', 'Vội vàng', 'Vui vẻ', 'Trầm lặng'];
+const EMOJIS = ['👴', '👩', '🧑', '👧', '👦'];
+
+const DIALOGUES = [
+  {
+    image: '🕯️',
+    speaker: 'Người kể chuyện',
+    text: 'Hà Nội, một sáng mùa thu... Cụ ông qua đời, để lại cho cháu mình quán bún nhỏ trong ngõ phố cổ.'
+  },
+  {
+    image: '📜',
+    speaker: 'Cháu (bạn)',
+    text: 'Cụ ơi... cháu đã về. Cuốn sổ công thức này, cụ đã viết suốt bao năm để truyền lại cho cháu.'
+  },
+  {
+    image: '👴',
+    speaker: 'Cụ Ông (di nguyện)',
+    text: 'Cháu của ông... Quán này có 30 năm rồi. Bao nhiêu khách quen, bao nhiêu kỷ niệm. Ông tin cháu sẽ giữ được hương vị của ông...'
+  },
+  {
+    image: '🍜',
+    speaker: 'Cụ Ông (di nguyện)',
+    text: 'Đặc biệt là Bún dọc mùng... Đó là món ông tự hào nhất. Bí quyết nằm trong từng cọng dọc mùng cháu chọn... Cố lên nhé, cháu của ông!'
+  },
+  {
+    image: '🏮',
+    speaker: 'Người kể chuyện',
+    text: 'Sáng mai, tiệm bún sẽ mở cửa lần đầu sau khi cụ mất. Khách quen đang đợi cháu...'
+  }
+];
+
+let gameState = {
+  money: 0,
+  score: 0,
+  timeRemaining: 180,
+  customersServed: 0,
+  customersLeft: 0,
+  totalCustomers: 5,
+  customersSpawned: 0,
+  customers: [],
+  pot: {
+    ingredients: [],
+    status: 'idle',
+    progress: 0,
+    finishedDish: null
+  },
+  selectedCustomer: null,
+  gameTimer: null,
+  spawnTimer: null
+};
+
+let dialogueIndex = 0;
+
+function startStory() {
+  document.getElementById('menu').style.display = 'none';
+  document.getElementById('cutscene').classList.add('active');
+  dialogueIndex = 0;
+  showDialogue();
+}
+
+function showDialogue() {
+  if (dialogueIndex >= DIALOGUES.length) {
+    document.getElementById('cutscene').classList.remove('active');
+    startGame();
+    return;
+  }
+  const d = DIALOGUES[dialogueIndex];
+  document.getElementById('cutsceneImage').textContent = d.image;
+  document.getElementById('dialogueSpeaker').textContent = d.speaker;
+  
+  const textEl = document.getElementById('dialogueText');
+  textEl.textContent = '';
+  let i = 0;
+  const typeInterval = setInterval(() => {
+    if (i < d.text.length) {
+      textEl.textContent += d.text[i];
+      i++;
+    } else {
+      clearInterval(typeInterval);
+    }
+  }, 30);
+}
+
+document.getElementById('cutscene').addEventListener('click', () => {
+  dialogueIndex++;
+  showDialogue();
+});
+
+function startGame(skipIntro) {
+  document.getElementById('menu').style.display = 'none';
+  document.getElementById('cutscene').classList.remove('active');
+  document.getElementById('game').classList.add('active');
+  
+  renderIngredients();
+  renderRecipes();
+  
+  spawnCustomer();
+  setTimeout(spawnCustomer, 3000);
+  
+  gameState.spawnTimer = setInterval(() => {
+    if (gameState.customersSpawned < gameState.totalCustomers && gameState.customers.length < 3) {
+      spawnCustomer();
+    }
+  }, 12000);
+  
+  gameState.gameTimer = setInterval(updateGameTimer, 1000);
+  setInterval(updateCustomerPatience, 1000);
+}
+
+function updateGameTimer() {
+  gameState.timeRemaining--;
+  const min = Math.floor(gameState.timeRemaining / 60);
+  const sec = gameState.timeRemaining % 60;
+  document.getElementById('timeDisplay').textContent = `${min}:${sec.toString().padStart(2, '0')}`;
+  document.getElementById('timerBar').style.width = (gameState.timeRemaining / 180 * 100) + '%';
+  
+  if (gameState.timeRemaining <= 0 || gameState.customersServed + gameState.customersLeft >= gameState.totalCustomers) {
+    endLevel();
+  }
+}
+
+function spawnCustomer() {
+  if (gameState.customersSpawned >= gameState.totalCustomers) return;
+  
+  const recipeKeys = Object.keys(RECIPES);
+  let recipe;
+  if (gameState.customersSpawned < 2) {
+    recipe = 'bun_doc_mung';
+  } else {
+    recipe = recipeKeys[Math.floor(Math.random() * recipeKeys.length)];
+  }
+  
+  const id = Date.now() + Math.random();
+  const idx = gameState.customersSpawned % CUSTOMER_NAMES.length;
+  
+  const customer = {
+    id,
+    name: CUSTOMER_NAMES[idx],
+    emoji: EMOJIS[idx],
+    trait: TRAITS[idx],
+    order: recipe,
+    patience: 60,
+    maxPatience: 60,
+    spawned: Date.now()
+  };
+  
+  gameState.customers.push(customer);
+  gameState.customersSpawned++;
+  renderCustomers();
+}
+
+function updateCustomerPatience() {
+  gameState.customers.forEach(c => {
+    if (c.served || c.left) return;
+    c.patience--;
+    if (c.patience <= 0) {
+      c.left = true;
+      gameState.customersLeft++;
+      showNotification(`😡 ${c.name} đã bỏ đi!`, 'error');
+      setTimeout(() => {
+        gameState.customers = gameState.customers.filter(x => x.id !== c.id);
+        renderCustomers();
+        checkEndCondition();
+      }, 1000);
+    }
+  });
+  renderCustomers();
+}
+
+function checkEndCondition() {
+  if (gameState.customersServed + gameState.customersLeft >= gameState.totalCustomers) {
+    endLevel();
+  }
+}
+
+function renderCustomers() {
+  const list = document.getElementById('customersList');
+  list.innerHTML = '';
+  gameState.customers.forEach(c => {
+    if (c.served || c.left) {
+      const card = document.createElement('div');
+      card.className = c.served ? 'customer-card served' : 'customer-card angry';
+      card.innerHTML = `
+        <div class="customer-emoji">${c.served ? '😊' : '😡'}</div>
+        <div class="customer-name">${c.name}</div>
+        <div class="customer-order">${c.served ? 'Cảm ơn!' : 'Bỏ đi!'}</div>
+      `;
+      list.appendChild(card);
+      return;
+    }
+    
+    const card = document.createElement('div');
+    card.className = 'customer-card';
+    if (gameState.selectedCustomer === c.id) {
+      card.style.borderColor = '#FFD700';
+      card.style.transform = 'translateY(-5px)';
+    }
+    card.onclick = () => selectCustomer(c.id);
+    
+    const recipe = RECIPES[c.order];
+    const patiencePercent = (c.patience / c.maxPatience) * 100;
+    const patienceColor = patiencePercent > 50 ? '#4CAF50' : patiencePercent > 25 ? '#FFC107' : '#f44336';
+    
+    card.innerHTML = `
+      <div class="customer-emoji">${c.emoji}</div>
+      <div class="customer-name">${c.name}</div>
+      <div class="customer-order">Gọi: ${recipe.emoji} ${recipe.name}</div>
+      <div class="customer-patience">
+        <div class="customer-patience-bar" style="width: ${patiencePercent}%; background: ${patienceColor}"></div>
+      </div>
+      <div class="customer-trait">${c.trait}</div>
+    `;
+    list.appendChild(card);
+  });
+  
+  document.getElementById('servedDisplay').textContent = gameState.customersServed;
+}
+
+function selectCustomer(id) {
+  gameState.selectedCustomer = id;
+  renderCustomers();
+  updateServeBtn();
+}
+
+function renderIngredients() {
+  const grid = document.getElementById('ingredientsGrid');
+  grid.innerHTML = '';
+  Object.keys(INGREDIENTS).forEach(key => {
+    const ing = INGREDIENTS[key];
+    const div = document.createElement('div');
+    div.className = 'ingredient';
+    div.id = 'ing-' + key;
+    div.onclick = () => addIngredient(key);
+    div.innerHTML = `
+      <span class="ingredient-emoji">${ing.emoji}</span>
+      <div class="ingredient-name">${ing.name}</div>
+    `;
+    grid.appendChild(div);
+  });
+}
+
+function addIngredient(key) {
+  if (gameState.pot.status === 'cooking' || gameState.pot.status === 'done') {
+    showNotification('Đang nấu rồi! Đợi xong đã.', 'warning');
+    return;
+  }
+  if (gameState.pot.ingredients.includes(key)) {
+    showNotification('Đã có nguyên liệu này rồi.', 'warning');
+    return;
+  }
+  if (gameState.pot.ingredients.length >= 5) {
+    showNotification('Quá nhiều nguyên liệu!', 'error');
+    return;
+  }
+  
+  gameState.pot.ingredients.push(key);
+  updatePot();
+  
+  const matchingRecipe = findMatchingRecipe();
+  if (matchingRecipe) {
+    document.getElementById('cookBtn').disabled = false;
+    document.getElementById('potStatus').textContent = `Đủ NL cho: ${RECIPES[matchingRecipe].name}!`;
+  }
+}
+
+function findMatchingRecipe() {
+  const ings = gameState.pot.ingredients.sort().join(',');
+  return Object.keys(RECIPES).find(key => {
+    const r = RECIPES[key];
+    return r.ingredients.sort().join(',') === ings;
+  });
+}
+
+function updatePot() {
+  const tags = document.getElementById('potIngredients');
+  tags.innerHTML = '';
+  gameState.pot.ingredients.forEach(key => {
+    const tag = document.createElement('span');
+    tag.className = 'pot-ingredient-tag';
+    tag.textContent = INGREDIENTS[key].emoji + ' ' + INGREDIENTS[key].name;
+    tags.appendChild(tag);
+  });
+  
+  if (gameState.pot.ingredients.length === 0) {
+    document.getElementById('potStatus').textContent = 'Chờ nguyên liệu';
+  } else if (!findMatchingRecipe()) {
+    document.getElementById('potStatus').textContent = `${gameState.pot.ingredients.length} NL - chưa khớp công thức`;
+    document.getElementById('cookBtn').disabled = true;
+  }
+}
+
+function startCooking() {
+  const recipe = findMatchingRecipe();
+  if (!recipe) {
+    showNotification('Nguyên liệu không khớp công thức!', 'error');
+    return;
+  }
+  
+  gameState.pot.status = 'cooking';
+  gameState.pot.finishedDish = recipe;
+  document.getElementById('pot').classList.add('cooking');
+  document.getElementById('cookBtn').disabled = true;
+  document.getElementById('potStatus').textContent = '🔥 Đang nấu...';
+  
+  const cookTime = RECIPES[recipe].cookTime;
+  let elapsed = 0;
+  const cookInterval = setInterval(() => {
+    elapsed += 0.1;
+    const progress = Math.min(100, (elapsed / cookTime) * 100);
+    document.getElementById('potProgressBar').style.width = progress + '%';
+    
+    if (elapsed >= cookTime) {
+      clearInterval(cookInterval);
+      gameState.pot.status = 'done';
+      document.getElementById('pot').classList.remove('cooking');
+      document.getElementById('pot').classList.add('done');
+      document.getElementById('potStatus').textContent = `✨ ${RECIPES[recipe].name} - SẴN SÀNG!`;
+      updateServeBtn();
+      showNotification(`✅ Nấu xong ${RECIPES[recipe].name}!`, 'success');
+    }
+  }, 100);
+}
+
+function updateServeBtn() {
+  const btn = document.getElementById('serveBtn');
+  if (gameState.pot.status === 'done' && gameState.selectedCustomer) {
+    btn.disabled = false;
+  } else {
+    btn.disabled = true;
+  }
+}
+
+function serveSelected() {
+  if (gameState.pot.status !== 'done') return;
+  if (!gameState.selectedCustomer) {
+    showNotification('Chọn khách trước!', 'warning');
+    return;
+  }
+  
+  const customer = gameState.customers.find(c => c.id === gameState.selectedCustomer);
+  if (!customer) return;
+  
+  if (customer.order === gameState.pot.finishedDish) {
+    const recipe = RECIPES[customer.order];
+    let earned = recipe.price;
+    let scoreEarned = recipe.score;
+    
+    if (recipe.isSignature) {
+      earned = Math.floor(earned * 1.2);
+      scoreEarned += 5;
+    }
+    
+    gameState.money += earned;
+    gameState.score += scoreEarned;
+    customer.served = true;
+    gameState.customersServed++;
+    
+    showNotification(`🎉 +${earned.toLocaleString('vi-VN')}đ | +${scoreEarned}⭐`, 'success');
+    
+    setTimeout(() => {
+      gameState.customers = gameState.customers.filter(c => c.id !== customer.id);
+      renderCustomers();
+      checkEndCondition();
+    }, 1500);
+  } else {
+    showNotification(`❌ Khách gọi ${RECIPES[customer.order].name}, không phải món này!`, 'error');
+    gameState.score = Math.max(0, gameState.score - 5);
+  }
+  
+  resetPot();
+  updateUI();
+  renderCustomers();
+}
+
+function resetPot() {
+  gameState.pot.ingredients = [];
+  gameState.pot.status = 'idle';
+  gameState.pot.progress = 0;
+  gameState.pot.finishedDish = null;
+  document.getElementById('pot').classList.remove('cooking', 'done');
+  document.getElementById('potProgressBar').style.width = '0%';
+  document.getElementById('cookBtn').disabled = true;
+  document.getElementById('serveBtn').disabled = true;
+  updatePot();
+}
+
+function renderRecipes() {
+  const list = document.getElementById('recipeList');
+  list.innerHTML = '';
+  Object.values(RECIPES).forEach(r => {
+    const div = document.createElement('div');
+    div.className = 'recipe-item';
+    if (r.isSignature) {
+      div.style.borderLeftColor = '#FFD700';
+      div.style.background = 'rgba(255, 215, 0, 0.1)';
+    }
+    div.innerHTML = `
+      <div class="recipe-name">${r.emoji} ${r.name} ${r.isSignature ? '⭐' : ''}</div>
+      <div class="recipe-ingredients">
+        NL: ${r.ingredients.map(k => INGREDIENTS[k].emoji + ' ' + INGREDIENTS[k].name).join(' + ')}<br>
+        💰 ${r.price.toLocaleString('vi-VN')}đ • ⏱️ ${r.cookTime}s • ⭐ ${r.score}
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function updateUI() {
+  document.getElementById('moneyDisplay').textContent = gameState.money.toLocaleString('vi-VN') + 'đ';
+  document.getElementById('scoreDisplay').textContent = gameState.score;
+  document.getElementById('servedDisplay').textContent = gameState.customersServed;
+}
+
+function showNotification(text, type) {
+  const n = document.createElement('div');
+  n.className = 'notification ' + (type || '');
+  n.textContent = text;
+  document.body.appendChild(n);
+  setTimeout(() => n.remove(), 3000);
+}
+
+function endLevel() {
+  if (gameState.gameTimer) clearInterval(gameState.gameTimer);
+  if (gameState.spawnTimer) clearInterval(gameState.spawnTimer);
+  
+  document.getElementById('game').classList.remove('active');
+  document.getElementById('endScreen').classList.add('active');
+  
+  const totalRevenue = gameState.money;
+  const operatingCost = 200000;
+  const profit = totalRevenue - operatingCost;
+  
+  let rating = '⭐⭐⭐';
+  let feedback = '';
+  if (gameState.customersServed >= 4) {
+    rating = '⭐⭐⭐⭐⭐';
+    feedback = '"Cháu của ông... cháu đã làm rất tốt. Ông tự hào lắm. Hương vị bún của cháu, ông cũng thấy được rồi đấy."';
+  } else if (gameState.customersServed >= 3) {
+    rating = '⭐⭐⭐⭐';
+    feedback = '"Cháu cố gắng tốt rồi, nhưng còn nhiều khách bỏ đi. Lần sau cháu nhanh hơn nhé. Ông tin cháu."';
+  } else {
+    rating = '⭐⭐';
+    feedback = '"Khó khăn ngày đầu là bình thường, cháu ạ. Ông cũng từng vậy. Quan trọng là cháu không bỏ cuộc..."';
+  }
+  
+  document.getElementById('endStats').innerHTML = `
+    <div class="end-stat-row"><span>Khách phục vụ</span><span>${gameState.customersServed}/${gameState.totalCustomers}</span></div>
+    <div class="end-stat-row"><span>Khách bỏ đi</span><span>${gameState.customersLeft}</span></div>
+    <div class="end-stat-row"><span>Điểm số</span><span>${gameState.score} ⭐</span></div>
+    <div class="end-stat-row"><span>Doanh thu</span><span>${totalRevenue.toLocaleString('vi-VN')}đ</span></div>
+    <div class="end-stat-row"><span>Chi phí ngày</span><span>-${operatingCost.toLocaleString('vi-VN')}đ</span></div>
+    <div class="end-stat-row"><span>Đánh giá quán</span><span>${rating}</span></div>
+    <div class="end-stat-row"><span>LỢI NHUẬN</span><span>${profit.toLocaleString('vi-VN')}đ</span></div>
+  `;
+  
+  document.getElementById('feedbackBox').innerHTML = `
+    <div class="feedback-speaker">👴 Cụ Ông (di nguyện)</div>
+    ${feedback}
+  `;
+}
+</script>
+
+</body>
+</html>
